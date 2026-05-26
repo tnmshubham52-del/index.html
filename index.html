@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>NovaCoin - Tap to Earn</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-logo">
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <span class="loader-icon">N</span>
+      </div>
+      <h1 class="loader-title">NOVACOIN</h1>
+      <p class="loader-subtitle">Initializing Blockchain...</p>
+      <div class="loader-bar">
+        <div class="loader-bar-fill" id="loader-bar-fill"></div>
+      </div>
+      <p class="loader-percent" id="loader-percent">0%</p>
+    </div>
+  </div>
+
+  <!-- Notification Popup -->
+  <div id="notification-popup" class="notification hidden">
+    <div class="notification-icon">
+      <span id="notif-icon"></span>
+    </div>
+    <div class="notification-text">
+      <p id="notif-title" class="notif-title"></p>
+      <p id="notif-message" class="notif-message"></p>
+    </div>
+    <button class="notif-close" onclick="closeNotification()">&times;</button>
+  </div>
+
+  <!-- Spin Wheel Modal -->
+  <div id="spin-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeSpinWheel()"></div>
+    <div class="modal-content spin-modal-content">
+      <button class="modal-close" onclick="closeSpinWheel()">&times;</button>
+      <h2 class="modal-title">Lucky Spin</h2>
+      <p class="modal-subtitle">Spin to win rewards!</p>
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="spin-wheel" width="300" height="300"></canvas>
+      </div>
+      <button class="btn btn-gold spin-btn" id="spin-btn" onclick="spinWheel()">
+        SPIN NOW
+      </button>
+      <p class="spin-info" id="spin-info">Free spin available!</p>
+    </div>
+  </div>
+
+  <!-- Daily Reward Modal -->
+  <div id="daily-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeDailyReward()"></div>
+    <div class="modal-content daily-modal-content">
+      <button class="modal-close" onclick="closeDailyReward()">&times;</button>
+      <h2 class="modal-title">Daily Rewards</h2>
+      <p class="modal-subtitle">Come back every day for bigger rewards!</p>
+      <div class="daily-grid" id="daily-grid"></div>
+      <button class="btn btn-primary" id="daily-claim-btn" onclick="claimDailyReward()">
+        Claim Day <span id="daily-day-num">1</span> Reward
+      </button>
+    </div>
+  </div>
+
+  <!-- App Container -->
+  <div id="app">
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="avatar" onclick="showSection('profile')">
+          <span class="avatar-letter" id="avatar-letter">N</span>
+          <div class="avatar-level" id="avatar-level">1</div>
+        </div>
+        <div class="user-info">
+          <span class="username" id="username">NovaMiner</span>
+          <span class="user-level" id="user-level-text">Level 1</span>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div class="online-counter">
+          <span class="online-dot"></span>
+          <span id="online-count">12,847</span> online
+        </div>
+        <button class="settings-btn" onclick="showSection('profile')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- XP Progress Bar -->
+    <div class="xp-bar-container">
+      <div class="xp-bar">
+        <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="xp-info">
+        <span id="xp-current">0</span> / <span id="xp-max">100</span> XP
+      </div>
+    </div>
+
+    <!-- Sections -->
+
+    <!-- HOME / TAP SECTION -->
+    <section id="section-home" class="section active">
+      <div class="coin-display">
+        <div class="coin-icon-small">N</div>
+        <span class="coin-amount" id="coin-amount">0</span>
+      </div>
+
+      <div class="mining-info">
+        <div class="mining-stat">
+          <span class="mining-label">Mining Rate</span>
+          <span class="mining-value" id="mining-rate">0/hr</span>
+        </div>
+        <div class="mining-stat">
+          <span class="mining-label">Tap Power</span>
+          <span class="mining-value" id="tap-power-display">+1</span>
+        </div>
+        <div class="mining-stat">
+          <span class="mining-label">Combo</span>
+          <span class="mining-value combo-value" id="combo-display">x1</span>
+        </div>
+      </div>
+
+      <div class="tap-area">
+        <div class="tap-coin" id="tap-coin">
+          <div class="tap-coin-inner">
+            <div class="tap-coin-face">
+              <span class="tap-coin-letter">N</span>
+              <div class="tap-coin-ring"></div>
+            </div>
+          </div>
+          <div class="tap-ripple" id="tap-ripple"></div>
+        </div>
+      </div>
+
+      <div class="energy-section">
+        <div class="energy-bar-container">
+          <div class="energy-icon">&#9889;</div>
+          <div class="energy-bar">
+            <div class="energy-bar-fill" id="energy-bar-fill" style="width: 100%"></div>
+          </div>
+          <span class="energy-text" id="energy-text">1000 / 1000</span>
+        </div>
+        <div class="energy-refill-info" id="energy-refill-info"></div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="quick-btn" onclick="openDailyReward()">
+          <span class="quick-icon">&#127873;</span>
+          <span>Daily</span>
+        </button>
+        <button class="quick-btn" onclick="openSpinWheel()">
+          <span class="quick-icon">&#127921;</span>
+          <span>Spin</span>
+        </button>
+        <button class="quick-btn" onclick="showSection('tasks')">
+          <span class="quick-icon">&#128640;</span>
+          <span>Tasks</span>
+        </button>
+        <button class="quick-btn" onclick="showSection('referral')">
+          <span class="quick-icon">&#129309;</span>
+          <span>Invite</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- UPGRADES SECTION -->
+    <section id="section-upgrades" class="section">
+      <h2 class="section-heading">Upgrades</h2>
+      <div class="upgrade-tabs">
+        <button class="upgrade-tab active" data-tab="tap" onclick="switchUpgradeTab('tap')">Tap Power</button>
+        <button class="upgrade-tab" data-tab="mining" onclick="switchUpgradeTab('mining')">Mining</button>
+        <button class="upgrade-tab" data-tab="energy" onclick="switchUpgradeTab('energy')">Energy</button>
+      </div>
+      <div class="upgrade-list" id="upgrade-list"></div>
+    </section>
+
+    <!-- TASKS SECTION -->
+    <section id="section-tasks" class="section">
+      <h2 class="section-heading">Tasks & Missions</h2>
+      <div class="task-tabs">
+        <button class="task-tab active" data-tab="daily-tasks" onclick="switchTaskTab('daily-tasks')">Daily</button>
+        <button class="task-tab" data-tab="social-tasks" onclick="switchTaskTab('social-tasks')">Social</button>
+        <button class="task-tab" data-tab="special-tasks" onclick="switchTaskTab('special-tasks')">Special</button>
+      </div>
+      <div class="task-list" id="task-list"></div>
+    </section>
+
+    <!-- LEADERBOARD SECTION -->
+    <section id="section-leaderboard" class="section">
+      <h2 class="section-heading">Leaderboard</h2>
+      <div class="leaderboard-header">
+        <div class="leaderboard-podium" id="leaderboard-podium"></div>
+      </div>
+      <div class="leaderboard-list" id="leaderboard-list"></div>
+      <div class="your-rank">
+        <span class="your-rank-label">Your Rank</span>
+        <span class="your-rank-value" id="your-rank">#847</span>
+      </div>
+    </section>
+
+    <!-- REFERRAL SECTION -->
+    <section id="section-referral" class="section">
+      <h2 class="section-heading">Referral Rewards</h2>
+      <div class="referral-card">
+        <div class="referral-icon">&#129309;</div>
+        <h3>Invite Friends & Earn</h3>
+        <p>Get <strong>5,000 NOVA</strong> for each friend who joins!</p>
+        <div class="referral-code-box">
+          <span id="referral-code">NOVA-X7K9M2</span>
+          <button class="copy-btn" onclick="copyReferralCode()">Copy</button>
+        </div>
+        <div class="referral-stats">
+          <div class="ref-stat">
+            <span class="ref-stat-value" id="ref-count">0</span>
+            <span class="ref-stat-label">Friends Invited</span>
+          </div>
+          <div class="ref-stat">
+            <span class="ref-stat-value" id="ref-earnings">0</span>
+            <span class="ref-stat-label">NOVA Earned</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="shareReferral()">Share Invite Link</button>
+      </div>
+      <div class="referral-friends-list">
+        <h3>Your Referrals</h3>
+        <div id="referral-list" class="ref-list-items"></div>
+      </div>
+    </section>
+
+    <!-- STATS / ACHIEVEMENTS SECTION -->
+    <section id="section-stats" class="section">
+      <h2 class="section-heading">Statistics & Achievements</h2>
+
+      <div class="stats-dashboard">
+        <div class="stat-card">
+          <div class="stat-card-icon">&#128170;</div>
+          <div class="stat-card-value" id="stat-total-taps">0</div>
+          <div class="stat-card-label">Total Taps</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">&#128176;</div>
+          <div class="stat-card-value" id="stat-total-earned">0</div>
+          <div class="stat-card-label">Total Earned</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">&#128293;</div>
+          <div class="stat-card-value" id="stat-best-combo">0</div>
+          <div class="stat-card-label">Best Combo</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">&#9201;</div>
+          <div class="stat-card-value" id="stat-play-time">0h</div>
+          <div class="stat-card-label">Play Time</div>
+        </div>
+      </div>
+
+      <h3 class="achievements-title">Achievements</h3>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </section>
+
+    <!-- PROFILE / WALLET SECTION -->
+    <section id="section-profile" class="section">
+      <h2 class="section-heading">Wallet & Profile</h2>
+
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <span id="profile-avatar-letter">N</span>
+        </div>
+        <h3 id="profile-username">NovaMiner</h3>
+        <span class="profile-level" id="profile-level">Level 1</span>
+      </div>
+
+      <div class="wallet-card">
+        <div class="wallet-label">NOVA Balance</div>
+        <div class="wallet-balance" id="wallet-balance">0</div>
+        <div class="wallet-usd">&#8776; $<span id="wallet-usd">0.00</span> USD</div>
+        <div class="wallet-actions">
+          <button class="wallet-btn" onclick="showNotification('&#128274;', 'Deposit', 'Connect your wallet to deposit tokens')">Deposit</button>
+          <button class="wallet-btn" onclick="showNotification('&#128274;', 'Withdraw', 'Withdrawal available after token launch')">Withdraw</button>
+          <button class="wallet-btn" onclick="showNotification('&#128274;', 'Swap', 'Token swap coming in Phase 3')">Swap</button>
+        </div>
+      </div>
+
+      <div class="token-info-card">
+        <h3>NOVA Token Info</h3>
+        <div class="token-row"><span>Token Name</span><span>NovaCoin (NOVA)</span></div>
+        <div class="token-row"><span>Network</span><span>TON Blockchain</span></div>
+        <div class="token-row"><span>Total Supply</span><span>10,000,000,000</span></div>
+        <div class="token-row"><span>Status</span><span class="status-live">Pre-Launch</span></div>
+        <div class="token-row"><span>Listing Price</span><span>$0.00042</span></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Settings</h3>
+        <div class="setting-row">
+          <span>Sound Effects</span>
+          <label class="toggle">
+            <input type="checkbox" id="sound-toggle" checked onchange="toggleSound()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span>Vibration</span>
+          <label class="toggle">
+            <input type="checkbox" id="vibration-toggle" checked onchange="toggleVibration()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span>Notifications</span>
+          <label class="toggle">
+            <input type="checkbox" id="notif-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="btn btn-danger" onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-section="home" onclick="showSection('home')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12h3v8h6v-6h2v6h6v-8h3L12 2z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-section="upgrades" onclick="showSection('upgrades')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.18l6 3.75v7.14l-6 3.75-6-3.75V7.93l6-3.75z"/><path d="M12 8l-3 4h2v4h2v-4h2l-3-4z"/></svg>
+        <span>Upgrade</span>
+      </button>
+      <button class="nav-btn" data-section="tasks" onclick="showSection('tasks')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg>
+        <span>Tasks</span>
+      </button>
+      <button class="nav-btn" data-section="leaderboard" onclick="showSection('leaderboard')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4V2h10v2h3v4c0 1.1-.9 2-2 2h-1.82A6.98 6.98 0 0 1 12 16a6.98 6.98 0 0 1-4.18-4H6c-1.1 0-2-.9-2-2V4h3zm0 2H6v2h1.09c-.05-.33-.09-.66-.09-1V6zm10 0v1c0 .34-.04.67-.09 1H18V6h-1zM2 20h20v2H2v-2z"/></svg>
+        <span>Ranks</span>
+      </button>
+      <button class="nav-btn" data-section="stats" onclick="showSection('stats')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11V3H8v6H2v12h20V11h-6zm-6-6h4v14h-4V5zM4 11h4v8H4v-8zm16 8h-4v-6h4v6z"/></svg>
+        <span>Stats</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Floating coin container -->
+  <div id="floating-coins"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
