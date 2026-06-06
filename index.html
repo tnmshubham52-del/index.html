@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Astra — a premium real-time weather dashboard with a space-inspired dark theme." />
+  <title>Astra · Weather</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Sora:wght@200;300;400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet (interactive map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background layers -->
+  <div class="bg-gradient" id="bgGradient"></div>
+  <canvas id="particles" class="bg-particles" aria-hidden="true"></canvas>
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="aurora a1"></span>
+    <span class="aurora a2"></span>
+    <span class="aurora a3"></span>
+  </div>
+  <div class="weather-fx" id="weatherFx" aria-hidden="true"></div>
+
+  <!-- Top navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2c.4 2.7 1.6 4 4.3 4.4-2.7.4-3.9 1.7-4.3 4.4-.4-2.7-1.6-4-4.3-4.4C10.4 6 11.6 4.7 12 2Z"/><path d="M18.5 11c.25 1.6 1 2.4 2.6 2.6-1.6.25-2.35 1-2.6 2.6-.25-1.6-1-2.4-2.6-2.6 1.6-.25 2.35-1 2.6-2.6Z"/><path d="M6 13c.3 1.9 1.2 2.8 3.1 3.1C7.2 16.4 6.3 17.3 6 19.2c-.3-1.9-1.2-2.8-3.1-3.1C4.8 15.8 5.7 14.9 6 13Z"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>Astra</strong>
+        <small>weather</small>
+      </div>
+    </div>
+
+    <div class="search" id="searchWrap">
+      <span class="search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false"
+        placeholder="Search for a city…" aria-label="Search for a city" />
+      <ul id="suggestions" class="suggestions" role="listbox"></ul>
+    </div>
+
+    <div class="actions">
+      <button id="geoBtn" class="icon-btn" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+      </button>
+      <button id="unitBtn" class="pill-btn" title="Toggle units" aria-label="Toggle temperature units">°C</button>
+      <button id="themeBtn" class="icon-btn" title="Toggle light / dark" aria-label="Toggle light or dark mode">
+        <svg class="ico-moon" viewBox="0 0 24 24" width="18" height="18"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <!-- HERO -->
+    <section class="hero glass" id="hero">
+      <div class="hero-top">
+        <div class="hero-place">
+          <h1 id="cityName">—</h1>
+          <p id="dateTime" class="muted">—</p>
+        </div>
+        <div class="hero-cond">
+          <div class="cond-icon" id="heroIcon" aria-hidden="true"></div>
+          <p id="condText" class="cond-text">—</p>
+        </div>
+      </div>
+
+      <div class="hero-temp">
+        <div class="temp-block">
+          <span id="tempNow" class="temp-now">--</span>
+          <span class="temp-unit" id="tempUnit">°C</span>
+        </div>
+        <div class="temp-meta">
+          <p id="feelsHero" class="muted">Feels like —</p>
+          <p class="hilo"><span id="tempMax">—</span><span class="sep">/</span><span id="tempMin" class="muted">—</span></p>
+        </div>
+      </div>
+
+      <div class="hero-strip" id="heroStrip"></div>
+    </section>
+
+    <!-- METRIC CARDS -->
+    <section class="metrics" id="metrics" aria-label="Current conditions">
+      <article class="glass card metric" data-k="sunrise">
+        <div class="metric-head"><span class="metric-ico">🌅</span><span>Sun</span></div>
+        <div class="sun-row"><span class="muted">Sunrise</span><b id="sunrise">—</b></div>
+        <div class="sun-row"><span class="muted">Sunset</span><b id="sunset">—</b></div>
+        <div class="sun-arc" id="sunArc"><span class="sun-dot" id="sunDot"></span></div>
+      </article>
+
+      <article class="glass card metric" data-k="humidity">
+        <div class="metric-head"><span class="metric-ico">💧</span><span>Humidity</span></div>
+        <div class="metric-big"><span id="humidity">—</span><small>%</small></div>
+        <div class="bar"><i id="humidityBar"></i></div>
+        <p class="muted small" id="dewPoint">Dew point —</p>
+      </article>
+
+      <article class="glass card metric" data-k="wind">
+        <div class="metric-head"><span class="metric-ico">🌬️</span><span>Wind</span></div>
+        <div class="metric-big"><span id="windSpeed">—</span><small id="windUnit">km/h</small></div>
+        <div class="compass" title="Wind direction">
+          <span class="compass-needle" id="windNeedle"></span>
+          <span class="compass-n">N</span>
+        </div>
+        <p class="muted small" id="windDirText">—</p>
+      </article>
+
+      <article class="glass card metric" data-k="feels">
+        <div class="metric-head"><span class="metric-ico">🌡️</span><span>Feels Like</span></div>
+        <div class="metric-big"><span id="feelsLike">—</span><small id="feelsUnit">°</small></div>
+        <p class="muted small" id="feelsDesc">—</p>
+      </article>
+
+      <article class="glass card metric" data-k="visibility">
+        <div class="metric-head"><span class="metric-ico">👁️</span><span>Visibility</span></div>
+        <div class="metric-big"><span id="visibility">—</span><small>km</small></div>
+        <p class="muted small" id="visDesc">—</p>
+      </article>
+
+      <article class="glass card metric" data-k="uv">
+        <div class="metric-head"><span class="metric-ico">☀️</span><span>UV Index</span></div>
+        <div class="metric-big"><span id="uv">—</span></div>
+        <div class="bar uv"><i id="uvBar"></i></div>
+        <p class="muted small" id="uvDesc">—</p>
+      </article>
+
+      <article class="glass card metric" data-k="aqi">
+        <div class="metric-head"><span class="metric-ico">🍃</span><span>Air Quality</span></div>
+        <div class="metric-big"><span id="aqi">—</span></div>
+        <div class="bar aqi"><i id="aqiBar"></i></div>
+        <p class="muted small" id="aqiDesc">—</p>
+      </article>
+
+      <article class="glass card metric" data-k="pressure">
+        <div class="metric-head"><span class="metric-ico">🧭</span><span>Pressure</span></div>
+        <div class="metric-big"><span id="pressure">—</span><small>hPa</small></div>
+        <p class="muted small" id="pressureDesc">—</p>
+      </article>
+
+      <article class="glass card metric" data-k="rain">
+        <div class="metric-head"><span class="metric-ico">🌧️</span><span>Chance of Rain</span></div>
+        <div class="metric-big"><span id="rainChance">—</span><small>%</small></div>
+        <div class="bar rain"><i id="rainBar"></i></div>
+        <p class="muted small" id="precipDesc">—</p>
+      </article>
+    </section>
+
+    <!-- 24H TIMELINE -->
+    <section class="glass card wide" id="hourlySection">
+      <div class="card-title">
+        <h2>24-Hour Timeline</h2>
+        <span class="muted small" id="timelineLabel">Now</span>
+      </div>
+      <div class="timeline-readout" id="timelineReadout"></div>
+      <input type="range" id="hourSlider" class="slider" min="0" max="23" value="0" step="1" aria-label="Hour of day" />
+      <div class="hour-track" id="hourTrack"></div>
+    </section>
+
+    <!-- CHARTS -->
+    <div class="grid-2">
+      <section class="glass card" id="tempChartCard">
+        <div class="card-title"><h2>Temperature</h2><span class="muted small">next 24h</span></div>
+        <canvas id="tempChart" height="220"></canvas>
+      </section>
+      <section class="glass card" id="rainChartCard">
+        <div class="card-title"><h2>Rain Probability</h2><span class="muted small">next 24h</span></div>
+        <canvas id="rainChart" height="220"></canvas>
+      </section>
+    </div>
+
+    <!-- 7 DAY FORECAST -->
+    <section class="glass card wide" id="forecastSection">
+      <div class="card-title"><h2>7-Day Forecast</h2></div>
+      <div class="forecast" id="forecast"></div>
+    </section>
+
+    <!-- MAP + ASTRONOMY -->
+    <div class="grid-2">
+      <section class="glass card" id="mapCard">
+        <div class="card-title"><h2>Weather Map</h2><span class="muted small" id="mapCoords">—</span></div>
+        <div id="map" class="map"></div>
+      </section>
+
+      <section class="glass card astro" id="astroCard">
+        <div class="card-title"><h2>Sky &amp; Moon</h2></div>
+        <div class="moon-row">
+          <div class="moon" id="moonVisual" aria-hidden="true"><span class="moon-shadow" id="moonShadow"></span></div>
+          <div class="moon-info">
+            <b id="moonPhase">—</b>
+            <p class="muted small" id="moonIllum">Illumination —</p>
+          </div>
+        </div>
+        <div class="golden">
+          <div class="golden-item">
+            <span class="dot golden-dot"></span>
+            <div><b>Golden Hour</b><p class="muted small" id="goldenHour">—</p></div>
+          </div>
+          <div class="golden-item">
+            <span class="dot blue-dot"></span>
+            <div><b>Blue Hour</b><p class="muted small" id="blueHour">—</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <p class="muted small">Data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Map © OpenStreetMap · <span id="lastUpdated">—</span></p>
+    </footer>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Loading veil -->
+  <div id="loader" class="loader"><span class="spinner"></span></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
